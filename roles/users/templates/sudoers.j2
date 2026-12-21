@@ -1,0 +1,2 @@
+# {{ ansible_managed }}
+%sudo ALL=(ALL:ALL) {{ 'NOPASSWD: ' if users_passwordless_sudo else '' }}ALL

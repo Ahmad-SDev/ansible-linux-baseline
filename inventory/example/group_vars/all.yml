@@ -1,0 +1,12 @@
+---
+ansible_user: deploy
+
+users_admins:
+  - name: deploy
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceMeWithYourOwnPublicKey00 deploy@laptop"
+
+firewall_allowed_tcp: [80, 443]
+firewall_source_rules:
+  - port: 9100
+    from: 192.0.2.20/32

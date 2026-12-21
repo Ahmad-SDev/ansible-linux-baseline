@@ -1,0 +1,10 @@
+---
+- name: Apply the Linux baseline
+  hosts: all
+  become: true
+  roles:
+    - common
+    - users
+    - ssh
+    - firewall
+    - node_exporter

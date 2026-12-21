@@ -1,0 +1,5 @@
+---
+# Each admin: {name: ahmed, ssh_keys: ["ssh-ed25519 AAAA..."], shell: /bin/bash}
+users_admins: []
+users_removed: []
+users_passwordless_sudo: true
