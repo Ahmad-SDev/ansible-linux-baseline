@@ -1,5 +1,7 @@
 # ansible-linux-baseline
 
+[![CI](https://github.com/Ahmad-SDev/ansible-linux-baseline/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmad-SDev/ansible-linux-baseline/actions/workflows/ci.yml)
+
 Ansible roles that take a fresh Debian or Ubuntu server to a sane starting point: admin users with SSH keys, a hardened sshd, an nftables firewall that drops by default, automatic security updates, and Prometheus node_exporter. Every change is tested with Molecule on Debian 12 and Ubuntu 24.04, including a second run that must change nothing.
 
 ## Roles
