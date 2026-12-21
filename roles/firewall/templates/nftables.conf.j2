@@ -1,0 +1,30 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+
+# Only our own table is replaced, so rules from Docker or k3s stay untouched.
+table inet baseline
+delete table inet baseline
+
+table inet baseline {
+  chain input {
+    type filter hook input priority filter; policy drop;
+
+    iif "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+
+    ip protocol icmp limit rate 10/second accept
+    ip6 nexthdr ipv6-icmp accept
+
+    tcp dport {{ firewall_ssh_port }} accept
+{% for port in firewall_allowed_tcp %}
+    tcp dport {{ port }} accept
+{% endfor %}
+{% for port in firewall_allowed_udp %}
+    udp dport {{ port }} accept
+{% endfor %}
+{% for rule in firewall_source_rules %}
+    {{ 'ip6' if ':' in rule.from else 'ip' }} saddr {{ rule.from }} {{ rule.proto | default('tcp') }} dport {{ rule.port }} accept
+{% endfor %}
+  }
+}

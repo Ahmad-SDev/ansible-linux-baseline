@@ -1,0 +1,8 @@
+---
+ssh_port: 22
+ssh_permit_root_login: "no"
+ssh_password_authentication: false
+ssh_max_auth_tries: 3
+ssh_client_alive_interval: 300
+# Only these users may log in over SSH. Empty means no AllowUsers line.
+ssh_allow_users: "{{ users_admins | default([]) | map(attribute='name') | list }}"

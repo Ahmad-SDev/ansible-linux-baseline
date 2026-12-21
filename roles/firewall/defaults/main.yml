@@ -1,0 +1,6 @@
+---
+firewall_ssh_port: "{{ ssh_port | default(22) }}"
+firewall_allowed_tcp: []
+firewall_allowed_udp: []
+# Ports open to listed sources only, e.g. {port: 9100, from: 10.0.0.5/32}
+firewall_source_rules: []
