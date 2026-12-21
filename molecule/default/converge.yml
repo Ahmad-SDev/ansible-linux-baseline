@@ -1,0 +1,19 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    users_admins:
+      - name: deploy
+        ssh_keys:
+          - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFfvbfgfy9wQG34ojHYlHddZlItL5V1LR658uIm/h/Ce molecule@test"
+    firewall_allowed_tcp: [443]
+    firewall_source_rules:
+      - port: 9100
+        from: 10.0.0.0/8
+  roles:
+    - common
+    - users
+    - ssh
+    - firewall
+    - node_exporter

@@ -1,0 +1,55 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Read the effective sshd config
+      ansible.builtin.command: sshd -T
+      register: sshd_config
+      changed_when: false
+
+    - name: SSH refuses root and passwords
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd_config.stdout_lines"
+          - "'passwordauthentication no' in sshd_config.stdout_lines"
+          - "'allowusers deploy' in sshd_config.stdout_lines"
+
+    - name: Read the deploy user's authorized keys
+      ansible.builtin.slurp:
+        src: /home/deploy/.ssh/authorized_keys
+      register: deploy_keys
+
+    - name: The deploy key is installed
+      ansible.builtin.assert:
+        that: "'molecule@test' in (deploy_keys.content | b64decode)"
+
+    - name: Check the sudoers file
+      ansible.builtin.command: visudo -c
+      changed_when: false
+
+    - name: Read the firewall table
+      ansible.builtin.command: nft list table inet baseline
+      register: ruleset
+      changed_when: false
+
+    - name: Firewall drops by default and opens only what was asked
+      ansible.builtin.assert:
+        that:
+          - "'policy drop' in ruleset.stdout"
+          - "'tcp dport 22 accept' in ruleset.stdout"
+          - "'tcp dport 443 accept' in ruleset.stdout"
+          - "'ip saddr 10.0.0.0/8 tcp dport 9100 accept' in ruleset.stdout"
+
+    - name: node_exporter serves metrics
+      ansible.builtin.uri:
+        url: http://127.0.0.1:9100/metrics
+        return_content: true
+      register: metrics
+      until: metrics.status == 200
+      retries: 5
+      delay: 2
+
+    - name: Metrics include node data
+      ansible.builtin.assert:
+        that: "'node_uname_info' in metrics.content"
